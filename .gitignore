@@ -1,0 +1,12 @@
+# Python bytecode and build artifacts
+__pycache__/
+*.py[cod]
+/build/
+/dist/
+/wheels/
+*.egg-info/
+
+# Local environment and tool caches
+/.venv/
+.pytest_cache/
+.ruff_cache/
