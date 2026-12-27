@@ -1,7 +1,24 @@
+# Copyright 2026 tau-ao
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 import argparse
 import logging
 
 import torch
+from executorch.exir import to_edge_transform_and_lower
+
+from custom_backend import CustomBackendPartitioner
 
 logger = logging.getLogger(__name__)
 
@@ -22,8 +39,17 @@ def main(args: argparse.Namespace) -> None:
     input = torch.randn(shape)
     model = torch.nn.Conv2d(**kwargs).eval()  # pyrefly: ignore[bad-argument-type]
 
+    # TODO: Remove noqa when the golden reference is used
     with torch.no_grad():
         golden_reference = model(input) # noqa: F841
+
+    et_program = to_edge_transform_and_lower(
+        torch.export.export(model, (input,)),
+        partitioner=[CustomBackendPartitioner()],
+    ).to_executorch()
+
+    with open("model.pte", "wb") as f:
+        f.write(et_program.buffer)
 
 
 if __name__ == "__main__":
