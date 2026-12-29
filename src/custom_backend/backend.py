@@ -12,10 +12,22 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from executorch.exir.backend.backend_details import BackendDetails
+from torch.export.exported_program import ExportedProgram
+from executorch.exir.backend.compile_spec_schema import CompileSpec
+from executorch.exir.backend.backend_details import (
+    BackendDetails,
+    PreprocessResult,
+)
+
+from .compiler import CustomBackendCompiler
 
 
 class CustomBackend(BackendDetails):
     @staticmethod
-    def preprocess(edge_program, compile_specs):
-        raise NotImplementedError("CustomBackend preprocessing is not implemented yet")
+    def preprocess(exported_program: ExportedProgram, compile_specs: CompileSpec) -> PreprocessResult:
+        compiler = CustomBackendCompiler(compile_specs)
+        processed_bytes = compiler.compile(exported_program)
+
+        return PreprocessResult(
+            processed_bytes=processed_bytes,
+        )
